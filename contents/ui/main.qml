@@ -179,16 +179,31 @@ PlasmoidItem {
             font.pixelSize: compact.pixelSize
         }
 
-        // Sample string includes the marker so the suffix never steals width
-        // from the measured value.
-        readonly property string suffixSample: root.suffixMode === "letters" ? "D"
-            : (root.suffixMode === "arrows" ? "↓" : "")
+        // Content-hugging width: measured from the two strings actually shown,
+        // in the font they are rendered with, so the widget takes only what the
+        // current values need and grows when a digit arrives.
+        function digitStableWidth(text) {
+            // Every digit measured as an "8": digits are tabular in the theme
+            // font, so the width follows the number of digits and does not
+            // jitter when a 1 becomes an 8.
+            return metrics.advanceWidth(String(text).replace(/[0-9]/g, "8"));
+        }
+        readonly property real valueWidth: Math.max(
+            compact.digitStableWidth(root.downloadText),
+            compact.digitStableWidth(root.uploadText))
+        readonly property real suffixWidth: {
+            const longest = root.downloadSuffix.length >= root.uploadSuffix.length
+                ? root.downloadSuffix : root.uploadSuffix;
+            return longest.length > 0 ? metrics.advanceWidth(longest) : 0;
+        }
+        // Mirrors SpeedRow.spacing.
+        readonly property real markerGap: Math.max(2, Math.round(compact.pixelSize * 0.25))
 
         // The panel reads the applet's implicit size for the slot but also
         // honours the Layout mirrors: with only implicitWidth the slot came out
         // 27-34 px wide while the item reported 81.
-        implicitWidth: Math.ceil(metrics.advanceWidth(
-            "0000,0 MiB/s" + (compact.suffixSample.length > 0 ? " " + compact.suffixSample : ""))) + 2
+        implicitWidth: Math.ceil(compact.valueWidth
+            + (compact.suffixWidth > 0 ? compact.markerGap + compact.suffixWidth : 0)) + 1
         implicitHeight: column.implicitHeight
 
         Layout.minimumWidth: compact.implicitWidth
