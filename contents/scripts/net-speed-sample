@@ -39,4 +39,8 @@ devs=$(awk '
         printf "%s{\"name\":\"%s\",\"rx\":%s,\"tx\":%s}", (seen++ ? "," : ""), name, field[1], field[9]
     }' /proc/net/dev)
 
-printf '{"ok":true,"routes":[%s],"dev":[%s]}\n' "$routes" "$devs"
+# Timestamp of the read itself, right after the counters: the QML side divides
+# the delta by this, not by when the sample happened to arrive.
+now=$(date +%s%3N)
+
+printf '{"ok":true,"now":%s,"routes":[%s],"dev":[%s]}\n' "$now" "$routes" "$devs"

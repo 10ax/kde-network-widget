@@ -17,10 +17,12 @@ the same font the values use.
 ## How it reads the numbers
 
 `contents/scripts/net-speed-sample` prints one JSON line per poll with the
-default routes (`/proc/net/route`) and the byte counters per interface
-(`/proc/net/dev`, `lo` excluded). QML keeps the previous sample, divides the
-delta by the elapsed time and formats the result — the arithmetic lives in
-`contents/js/rate.js` and is covered by `contents/tests/tst_rate.js`.
+default routes (`/proc/net/route`), the byte counters per interface
+(`/proc/net/dev`, `lo` excluded) and the timestamp of the read (`now`, ms). QML
+keeps the previous sample, divides the delta by the difference of the helper's
+timestamps (not by arrival time, which carries the helper's spawn latency) and
+formats the result — the arithmetic lives in `contents/js/rate.js` and is
+covered by `contents/tests/tst_rate.js`.
 
 `XMLHttpRequest` is not used: Plasma blocks `file://` reads unless
 `QML_XHR_ALLOW_FILE_READ=1`, and setting it would affect every widget in the
@@ -32,8 +34,12 @@ session.
 - **Interface** — *Automatic (default route)* or one specific interface. There is
   no "sum everything" mode on purpose: VPN and container traffic would be
   counted twice.
-- **Prefix the rows with ↓ and ↑** — off by default; the position already says
-  which row is which.
+- **Unit** — *Automatic* (binary ladder KiB/s → MiB/s → GiB/s) or a fixed unit:
+  B/s, KiB/s, MiB/s, GiB/s, KB/s, MB/s, GB/s, kbps, Mbps, Gbps. Fixed units
+  convert without rescaling; bit units are decimal (1 Mbps = 125 000 B/s).
+- **Marker** — none, arrows `↓ ↑` (default) or letters `D U`, drawn after the
+  value in the speedtest.net accent colours (teal `#00c8b3` for download, violet
+  `#9d5cf5` for upload), with a 1 px rule of the same colour under each row.
 
 ## Install
 

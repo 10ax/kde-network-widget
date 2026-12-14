@@ -34,7 +34,7 @@ Item {
 
     function measure(slotHeight) {
         const pixelSize = Math.max(7, Math.min(preferredMetrics.font.pixelSize,
-                                              Math.floor(slotHeight / 2 / root.lineRatio)));
+                                              Math.floor((slotHeight - 2) / 2 / root.lineRatio)));
         const top = rowComponent.createObject(root, { pixelSize: pixelSize, valueText: "44,5 KiB/s" });
         const bottom = rowComponent.createObject(root, { pixelSize: pixelSize, valueText: "1023,9 MiB/s" });
         const used = top.implicitHeight + bottom.implicitHeight;

@@ -3,7 +3,23 @@
 // Pure sample handling. Kept free of i18n and of any Qt object so the unit
 // tests in contents/tests can load it under qmltestrunner.
 
+// "auto" ladder: binary, rescales as the value grows.
 var UNITS = ["B/s", "KiB/s", "MiB/s", "GiB/s", "TiB/s"];
+
+// Fixed units: bytes per displayed unit and decimals. Bit units are decimal
+// (1 kbps = 1000 bit/s = 125 B/s), like speedtest.net shows them.
+var FIXED_UNITS = {
+    "B/s": { bytesPerUnit: 1, decimals: 0 },
+    "KiB/s": { bytesPerUnit: 1024, decimals: 1 },
+    "MiB/s": { bytesPerUnit: 1024 * 1024, decimals: 1 },
+    "GiB/s": { bytesPerUnit: 1024 * 1024 * 1024, decimals: 1 },
+    "KB/s": { bytesPerUnit: 1000, decimals: 1 },
+    "MB/s": { bytesPerUnit: 1000 * 1000, decimals: 1 },
+    "GB/s": { bytesPerUnit: 1000 * 1000 * 1000, decimals: 1 },
+    "kbps": { bytesPerUnit: 125, decimals: 2 },
+    "Mbps": { bytesPerUnit: 125000, decimals: 2 },
+    "Gbps": { bytesPerUnit: 125000000, decimals: 2 }
+};
 
 // The configured interface wins; otherwise the first default route. Summing
 // every interface is deliberately not an option: VPN and container traffic is
@@ -63,11 +79,23 @@ function computeRates(previousCounters, currentCounters, elapsedSeconds) {
     return { download: received / seconds, upload: sent / seconds };
 }
 
-function formatRate(bytesPerSecond, decimalSeparator) {
+function withSeparator(text, decimalSeparator) {
+    return decimalSeparator ? text.replace(".", decimalSeparator) : text;
+}
+
+function formatRate(bytesPerSecond, decimalSeparator, unitSetting) {
     var value = Number(bytesPerSecond);
     if (!isFinite(value) || value <= 0) {
         value = 0;
     }
+
+    var setting = String(unitSetting === undefined || unitSetting === null ? "auto" : unitSetting);
+    var fixed = FIXED_UNITS[setting];
+    if (fixed) {
+        var fixedText = (value / fixed.bytesPerUnit).toFixed(fixed.decimals);
+        return withSeparator(fixedText, decimalSeparator) + " " + setting;
+    }
+
     var unit = 0;
     var text;
     // Loop on the rounded text, not the raw value: 1023.96 KiB rounds to
@@ -80,8 +108,5 @@ function formatRate(bytesPerSecond, decimalSeparator) {
         value /= 1024;
         unit += 1;
     }
-    if (unit > 0 && decimalSeparator) {
-        text = text.replace(".", decimalSeparator);
-    }
-    return text + " " + UNITS[unit];
+    return withSeparator(text, decimalSeparator) + " " + UNITS[unit];
 }

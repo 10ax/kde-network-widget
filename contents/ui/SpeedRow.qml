@@ -3,36 +3,49 @@ import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
 
-RowLayout {
+// One readout: the value right-aligned, an optional marker after it in the
+// accent colour, and a 1 px accent rule under the whole row.
+ColumnLayout {
     id: row
 
     property string valueText: ""
-    property string arrow: ""
-    property bool showArrow: false
+    property string suffixText: ""
+    property color accentColor: Kirigami.Theme.textColor
     property int pixelSize: Kirigami.Theme.defaultFont.pixelSize
 
-    spacing: Math.max(2, Math.round(row.pixelSize * 0.25))
+    spacing: 0
 
-    Text {
-        visible: row.showArrow
-        text: row.arrow
-        font.pixelSize: row.pixelSize
-        color: Kirigami.Theme.textColor
-        opacity: 0.75
-        Layout.alignment: Qt.AlignVCenter
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Math.max(2, Math.round(row.pixelSize * 0.25))
+
+        Text {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            text: row.valueText
+            horizontalAlignment: Text.AlignRight
+            font.pixelSize: row.pixelSize
+            color: Kirigami.Theme.textColor
+            wrapMode: Text.NoWrap
+            elide: Text.ElideNone
+            // Belt and braces: the width above is measured from the widest
+            // plausible string, so this should never actually clip.
+            clip: true
+        }
+
+        Text {
+            Layout.alignment: Qt.AlignVCenter
+            visible: row.suffixText.length > 0
+            text: row.suffixText
+            font.pixelSize: row.pixelSize
+            color: row.accentColor
+            wrapMode: Text.NoWrap
+        }
     }
 
-    Text {
+    Rectangle {
         Layout.fillWidth: true
-        Layout.alignment: Qt.AlignVCenter
-        text: row.valueText
-        horizontalAlignment: Text.AlignRight
-        font.pixelSize: row.pixelSize
-        color: Kirigami.Theme.textColor
-        wrapMode: Text.NoWrap
-        elide: Text.ElideNone
-        // Belt and braces: implicitWidth above is measured from the widest
-        // plausible string, so this should never actually clip.
-        clip: true
+        Layout.preferredHeight: 1
+        color: row.accentColor
     }
 }

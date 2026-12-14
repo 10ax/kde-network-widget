@@ -13,11 +13,30 @@ import org.kde.plasma.plasma5support as P5Support
 KCM.SimpleKCM {
     id: page
 
-    property alias cfg_showArrows: arrowsCheck.checked
-
-    // Not aliases: both controls map an index to a non-control value.
     property int cfg_pollInterval: 1000
     property string cfg_interface: ""
+    property string cfg_unit: "auto"
+    property string cfg_suffix: "arrows"
+
+    readonly property var unitModel: [
+        { value: "auto", text: i18n("Automatic (KiB/s, MiB/s, GiB/s)") },
+        { value: "B/s", text: i18n("B/s (bytes)") },
+        { value: "KiB/s", text: i18n("KiB/s (binary)") },
+        { value: "MiB/s", text: i18n("MiB/s (binary)") },
+        { value: "GiB/s", text: i18n("GiB/s (binary)") },
+        { value: "KB/s", text: i18n("KB/s (decimal)") },
+        { value: "MB/s", text: i18n("MB/s (decimal)") },
+        { value: "GB/s", text: i18n("GB/s (decimal)") },
+        { value: "kbps", text: i18n("kbps (bits, decimal)") },
+        { value: "Mbps", text: i18n("Mbps (bits, decimal)") },
+        { value: "Gbps", text: i18n("Gbps (bits, decimal)") }
+    ]
+
+    readonly property var suffixModel: [
+        { value: "none", text: i18n("None") },
+        { value: "arrows", text: i18n("Arrows ↓ ↑ on the right") },
+        { value: "letters", text: i18n("Letters D U on the right") }
+    ]
 
     readonly property var intervalModel: [1000, 2000, 5000].map(function (ms) {
         return {
@@ -80,10 +99,28 @@ KCM.SimpleKCM {
             onActivated: page.cfg_interface = currentValue
         }
 
-        QQC2.CheckBox {
-            id: arrowsCheck
+        QQC2.ComboBox {
+            id: unitCombo
 
-            text: i18n("Prefix the rows with ↓ and ↑")
+            Kirigami.FormData.label: i18n("Unit:")
+
+            textRole: "text"
+            valueRole: "value"
+            model: page.unitModel
+            currentIndex: Math.max(0, model.findIndex(option => option.value === page.cfg_unit))
+            onActivated: page.cfg_unit = currentValue
+        }
+
+        QQC2.ComboBox {
+            id: suffixCombo
+
+            Kirigami.FormData.label: i18n("Marker:")
+
+            textRole: "text"
+            valueRole: "value"
+            model: page.suffixModel
+            currentIndex: Math.max(0, model.findIndex(option => option.value === page.cfg_suffix))
+            onActivated: page.cfg_suffix = currentValue
         }
 
         QQC2.Label {
@@ -94,6 +131,14 @@ KCM.SimpleKCM {
             wrapMode: Text.WordWrap
             opacity: 0.7
             text: i18n("“Automatic” follows the interface that carries the default route. Summing every interface is not offered: VPN and container traffic would be counted twice.")
+        }
+
+        QQC2.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            text: i18n("A fixed unit does not rescale: the value is always converted to it. Units prefixed k/Ki, M/Mi, G/Gi are bytes; kbps, Mbps and Gbps are bits.")
         }
     }
 

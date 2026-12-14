@@ -14,9 +14,13 @@
       <label>Interface to read; empty means the first default route.</label>
       <default></default>
     </entry>
-    <entry name="showArrows" type="Bool">
-      <label>Prefix each row with a down/up arrow, so the direction does not rely on position alone.</label>
-      <default>false</default>
+    <entry name="unit" type="String">
+      <label>Unit of measure: "auto" (binary ladder: KiB/s, MiB/s, GiB/s) or a fixed unit: B/s, KiB/s, MiB/s, GiB/s, KB/s, MB/s, GB/s, kbps, Mbps, Gbps.</label>
+      <default>auto</default>
+    </entry>
+    <entry name="suffix" type="String">
+      <label>Marker after each value: "none", "arrows" (↓ ↑) or "letters" (D U).</label>
+      <default>arrows</default>
     </entry>
   </group>
 </kcfg>

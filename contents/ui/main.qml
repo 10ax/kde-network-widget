@@ -25,7 +25,17 @@ PlasmoidItem {
         return Number.isFinite(value) ? Math.max(1000, Math.min(5000, value)) : 1000;
     }
     readonly property string wantedInterface: String(Plasmoid.configuration.interface || "").trim()
-    readonly property bool showArrows: Plasmoid.configuration.showArrows === true
+    readonly property string unitSetting: String(Plasmoid.configuration.unit || "auto")
+    readonly property string suffixMode: {
+        const value = String(Plasmoid.configuration.suffix || "none");
+        return ["none", "arrows", "letters"].indexOf(value) !== -1 ? value : "none";
+    }
+    readonly property string downloadSuffix: root.suffixMode === "arrows" ? "↓" : (root.suffixMode === "letters" ? "D" : "")
+    readonly property string uploadSuffix: root.suffixMode === "arrows" ? "↑" : (root.suffixMode === "letters" ? "U" : "")
+
+    // speedtest.net accent colours: teal for download, violet for upload.
+    readonly property color downloadColor: "#00c8b3"
+    readonly property color uploadColor: "#9d5cf5"
 
     // Qt.locale().decimalPoint, not a hardcoded comma: the readout is numbers,
     // and numbers follow the locale.
@@ -39,8 +49,8 @@ PlasmoidItem {
     property string previousInterface: ""
     property real previousStamp: 0
 
-    readonly property string downloadText: Rate.formatRate(root.downloadRate, root.decimalSeparator)
-    readonly property string uploadText: Rate.formatRate(root.uploadRate, root.decimalSeparator)
+    readonly property string downloadText: Rate.formatRate(root.downloadRate, root.decimalSeparator, root.unitSetting)
+    readonly property string uploadText: Rate.formatRate(root.uploadRate, root.decimalSeparator, root.unitSetting)
 
     toolTipMainText: root.errorText.length > 0 ? i18n("Network speed unavailable") : i18n("Network speed")
     toolTipSubText: {
@@ -99,7 +109,10 @@ PlasmoidItem {
             root.previousInterface = iface;
         }
 
-        const now = Date.now();
+        // The helper stamps the read itself; Date.now() would add the helper's
+        // spawn latency to the window and skew the rate.
+        const stamped = Number(sample.now);
+        const now = Number.isFinite(stamped) && stamped > 0 ? stamped : Date.now();
         const rates = Rate.computeRates(root.previousCounters, counters, (now - root.previousStamp) / 1000);
         if (rates) {
             root.downloadRate = rates.download;
@@ -155,8 +168,10 @@ PlasmoidItem {
 
         // Only ever shrinks below the preferred size, so an auto-sized panel
         // cannot feed its own height back into the font and start a loop.
+        // Two 1 px accent rules take 2 px of the slot.
         readonly property int pixelSize: compact.height > 0
-            ? Math.max(7, Math.min(preferredMetrics.font.pixelSize, Math.floor(compact.height / 2 / compact.lineRatio)))
+            ? Math.max(7, Math.min(preferredMetrics.font.pixelSize,
+                                   Math.floor((compact.height - 2) / 2 / compact.lineRatio)))
             : preferredMetrics.font.pixelSize
 
         FontMetrics {
@@ -164,11 +179,16 @@ PlasmoidItem {
             font.pixelSize: compact.pixelSize
         }
 
+        // Sample string includes the marker so the suffix never steals width
+        // from the measured value.
+        readonly property string suffixSample: root.suffixMode === "letters" ? "D"
+            : (root.suffixMode === "arrows" ? "↓" : "")
+
         // The panel reads the applet's implicit size for the slot but also
         // honours the Layout mirrors: with only implicitWidth the slot came out
         // 27-34 px wide while the item reported 81.
         implicitWidth: Math.ceil(metrics.advanceWidth(
-            root.showArrows ? "↓ 0000,0 MiB/s" : "0000,0 MiB/s")) + 2
+            "0000,0 MiB/s" + (compact.suffixSample.length > 0 ? " " + compact.suffixSample : ""))) + 2
         implicitHeight: column.implicitHeight
 
         Layout.minimumWidth: compact.implicitWidth
@@ -188,16 +208,16 @@ PlasmoidItem {
             SpeedRow {
                 Layout.fillWidth: true
                 pixelSize: compact.pixelSize
-                showArrow: root.showArrows
-                arrow: "↓"
+                accentColor: root.downloadColor
+                suffixText: root.downloadSuffix
                 valueText: root.downloadText
             }
 
             SpeedRow {
                 Layout.fillWidth: true
                 pixelSize: compact.pixelSize
-                showArrow: root.showArrows
-                arrow: "↑"
+                accentColor: root.uploadColor
+                suffixText: root.uploadSuffix
                 valueText: root.uploadText
             }
         }
@@ -228,14 +248,14 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 level: 2
                 horizontalAlignment: Text.AlignRight
-                text: (root.showArrows ? "↓ " : "") + root.downloadText
+                text: root.downloadText + (root.downloadSuffix.length > 0 ? " " + root.downloadSuffix : "")
             }
 
             Kirigami.Heading {
                 Layout.fillWidth: true
                 level: 2
                 horizontalAlignment: Text.AlignRight
-                text: (root.showArrows ? "↑ " : "") + root.uploadText
+                text: root.uploadText + (root.uploadSuffix.length > 0 ? " " + root.uploadSuffix : "")
             }
 
             Text {
