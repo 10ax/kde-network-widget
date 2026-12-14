@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <entry name="pollInterval" type="Int">
+      <label>Milliseconds between samples (1000-5000; 1000 is the executable engine's floor).</label>
+      <default>1000</default>
+    </entry>
+    <entry name="interface" type="String">
+      <label>Interface to read; empty means the first default route.</label>
+      <default></default>
+    </entry>
+    <entry name="showArrows" type="Bool">
+      <label>Prefix each row with a down/up arrow, so the direction does not rely on position alone.</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

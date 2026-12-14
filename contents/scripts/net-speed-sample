@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Prints one JSON line with the default-route interfaces and the per-interface
+# byte counters. Rate arithmetic and unit formatting stay on the QML side
+# (contents/js/rate.js), where they are covered by tests.
+set -uo pipefail
+
+if [ ! -r /proc/net/dev ]; then
+    printf '{"ok":false,"error":"cannot read /proc/net/dev"}\n'
+    exit 0
+fi
+
+# Destination 00000000 + flags 0003 is a default route with a gateway; sorting by
+# metric keeps the kernel's own preference, and several can be present at once
+# (a VPN adds one above the physical link).
+routes=$(awk 'NR > 1 && $2 == "00000000" && $4 == "0003" { print $7, $1 }' /proc/net/route 2>/dev/null \
+    | sort -k1,1n \
+    | awk '{ printf "%s\"%s\"", (NR > 1 ? "," : ""), $2 }')
+
+# /proc/net/dev: "iface: rx_bytes ... (8 fields) tx_bytes ...". lo is skipped:
+# loopback traffic on a panel readout is noise.
+devs=$(awk '
+    {
+        line = $0
+        sub(/^[ \t]+/, "", line)
+        colon = index(line, ":")
+        if (colon == 0) {
+            next
+        }
+        name = substr(line, 1, colon - 1)
+        if (name == "lo") {
+            next
+        }
+        rest = substr(line, colon + 1)
+        sub(/^[ \t]+/, "", rest)
+        count = split(rest, field, /[ \t]+/)
+        if (count < 9) {
+            next
+        }
+        printf "%s{\"name\":\"%s\",\"rx\":%s,\"tx\":%s}", (seen++ ? "," : ""), name, field[1], field[9]
+    }' /proc/net/dev)
+
+printf '{"ok":true,"routes":[%s],"dev":[%s]}\n' "$routes" "$devs"

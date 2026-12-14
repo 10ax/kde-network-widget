@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "",
+                "Name": "Local Development"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Download and upload speed in two stacked rows, for the panel.",
+        "Icon": "network-workgroup",
+        "Id": "org.tenax.netspeed",
+        "License": "MIT",
+        "Name": "Network Speed Rows",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "0.1.0",
+        "Website": "https://localhost/"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml"
+}
