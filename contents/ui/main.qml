@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.plasmoid
 
@@ -133,6 +134,11 @@ PlasmoidItem {
     // Two rows, one above the other. No Text.Fit anywhere: the width is
     // measured from a sample string with the same font, so the text cannot
     // outgrow its box the way the Color Grid face does.
+    //
+    // The panel lays applets out in a Qt Quick Layout, so the size has to be
+    // declared through Layout.* as well: implicit size alone leaves the applet
+    // with a slot but no height to paint into (measured: blank slot in the
+    // panel, no QML error anywhere).
     compactRepresentation: Item {
         id: compact
 
@@ -158,8 +164,18 @@ PlasmoidItem {
             font.pixelSize: compact.pixelSize
         }
 
-        implicitWidth: Math.ceil(metrics.advanceWidth(root.showArrows ? "↓ 0000,0 MiB/s" : "0000,0 MiB/s")) + 2
+        // The panel reads the applet's implicit size for the slot but also
+        // honours the Layout mirrors: with only implicitWidth the slot came out
+        // 27-34 px wide while the item reported 81.
+        implicitWidth: Math.ceil(metrics.advanceWidth(
+            root.showArrows ? "↓ 0000,0 MiB/s" : "0000,0 MiB/s")) + 2
         implicitHeight: column.implicitHeight
+
+        Layout.minimumWidth: compact.implicitWidth
+        Layout.preferredWidth: compact.implicitWidth
+        Layout.maximumWidth: compact.implicitWidth
+        Layout.minimumHeight: compact.implicitHeight
+        Layout.preferredHeight: compact.implicitHeight
 
         ColumnLayout {
             id: column
@@ -187,9 +203,52 @@ PlasmoidItem {
         }
     }
 
-    Component.onCompleted: {
-        // Panel readout only: a click must not try to expand a full
-        // representation that does not exist.
-        preferredRepresentation = compactRepresentation;
+    // A full representation is not decoration here: an applet that only
+    // declares the compact one never gets its compact item created by the
+    // panel (measured: compactRepresentationItem stayed null for minutes).
+    fullRepresentation: PlasmaExtras.Representation {
+        Layout.minimumWidth: Kirigami.Units.gridUnit * 12
+        Layout.minimumHeight: body.implicitHeight + topPadding + bottomPadding
+        Layout.preferredHeight: body.implicitHeight + topPadding + bottomPadding
+        collapseMarginsHint: true
+
+        contentItem: ColumnLayout {
+            id: body
+
+            spacing: Kirigami.Units.smallSpacing
+
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                level: 3
+                text: i18n("Network speed")
+                elide: Text.ElideRight
+            }
+
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                level: 2
+                horizontalAlignment: Text.AlignRight
+                text: (root.showArrows ? "↓ " : "") + root.downloadText
+            }
+
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                level: 2
+                horizontalAlignment: Text.AlignRight
+                text: (root.showArrows ? "↑ " : "") + root.uploadText
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize - 1
+                text: root.errorText.length > 0
+                    ? root.errorText
+                    : i18n("%1 · every %2 s", root.activeInterface, Math.round(root.pollInterval / 1000))
+            }
+        }
     }
+
 }
