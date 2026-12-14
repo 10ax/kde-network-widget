@@ -22,5 +22,9 @@
       <label>Marker after each value: "none", "arrows" (↓ ↑) or "letters" (D U).</label>
       <default>arrows</default>
     </entry>
+    <entry name="topRow" type="String">
+      <label>Which value goes on the top row: "download" or "upload".</label>
+      <default>download</default>
+    </entry>
   </group>
 </kcfg>

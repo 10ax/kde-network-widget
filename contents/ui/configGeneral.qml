@@ -17,6 +17,12 @@ KCM.SimpleKCM {
     property string cfg_interface: ""
     property string cfg_unit: "auto"
     property string cfg_suffix: "arrows"
+    property string cfg_topRow: "download"
+
+    readonly property var topRowModel: [
+        { value: "download", text: i18n("Download") },
+        { value: "upload", text: i18n("Upload") }
+    ]
 
     readonly property var unitModel: [
         { value: "auto", text: i18n("Automatic (KiB/s, MiB/s, GiB/s)") },
@@ -109,6 +115,18 @@ KCM.SimpleKCM {
             model: page.unitModel
             currentIndex: Math.max(0, model.findIndex(option => option.value === page.cfg_unit))
             onActivated: page.cfg_unit = currentValue
+        }
+
+        QQC2.ComboBox {
+            id: topRowCombo
+
+            Kirigami.FormData.label: i18n("Top row:")
+
+            textRole: "text"
+            valueRole: "value"
+            model: page.topRowModel
+            currentIndex: Math.max(0, model.findIndex(option => option.value === page.cfg_topRow))
+            onActivated: page.cfg_topRow = currentValue
         }
 
         QQC2.ComboBox {

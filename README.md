@@ -40,6 +40,8 @@ session.
 - **Marker** — none, arrows `↓ ↑` (default) or letters `D U`, drawn after the
   value in the speedtest.net accent colours (teal `#00c8b3` for download, violet
   `#9d5cf5` for upload), with a 1 px rule of the same colour under each row.
+- **Top row** — *Download* (default) or *Upload*; the marker and colour travel
+  with the value, in the panel and in the popup.
 
 ## Install
 

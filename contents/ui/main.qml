@@ -32,6 +32,15 @@ PlasmoidItem {
     }
     readonly property string downloadSuffix: root.suffixMode === "arrows" ? "↓" : (root.suffixMode === "letters" ? "D" : "")
     readonly property string uploadSuffix: root.suffixMode === "arrows" ? "↑" : (root.suffixMode === "letters" ? "U" : "")
+    readonly property bool uploadOnTop: String(Plasmoid.configuration.topRow || "download") === "upload"
+
+    // Row order follows topRow; the marker and colour travel with the value.
+    readonly property string topText: root.uploadOnTop ? root.uploadText : root.downloadText
+    readonly property string bottomText: root.uploadOnTop ? root.downloadText : root.uploadText
+    readonly property string topSuffix: root.uploadOnTop ? root.uploadSuffix : root.downloadSuffix
+    readonly property string bottomSuffix: root.uploadOnTop ? root.downloadSuffix : root.uploadSuffix
+    readonly property color topColor: root.uploadOnTop ? root.uploadColor : root.downloadColor
+    readonly property color bottomColor: root.uploadOnTop ? root.downloadColor : root.uploadColor
 
     // speedtest.net accent colours: teal for download, violet for upload.
     readonly property color downloadColor: "#00c8b3"
@@ -223,17 +232,17 @@ PlasmoidItem {
             SpeedRow {
                 Layout.fillWidth: true
                 pixelSize: compact.pixelSize
-                accentColor: root.downloadColor
-                suffixText: root.downloadSuffix
-                valueText: root.downloadText
+                accentColor: root.topColor
+                suffixText: root.topSuffix
+                valueText: root.topText
             }
 
             SpeedRow {
                 Layout.fillWidth: true
                 pixelSize: compact.pixelSize
-                accentColor: root.uploadColor
-                suffixText: root.uploadSuffix
-                valueText: root.uploadText
+                accentColor: root.bottomColor
+                suffixText: root.bottomSuffix
+                valueText: root.bottomText
             }
         }
     }
@@ -263,14 +272,14 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 level: 2
                 horizontalAlignment: Text.AlignRight
-                text: root.downloadText + (root.downloadSuffix.length > 0 ? " " + root.downloadSuffix : "")
+                text: root.topText + (root.topSuffix.length > 0 ? " " + root.topSuffix : "")
             }
 
             Kirigami.Heading {
                 Layout.fillWidth: true
                 level: 2
                 horizontalAlignment: Text.AlignRight
-                text: root.uploadText + (root.uploadSuffix.length > 0 ? " " + root.uploadSuffix : "")
+                text: root.bottomText + (root.bottomSuffix.length > 0 ? " " + root.bottomSuffix : "")
             }
 
             Text {
